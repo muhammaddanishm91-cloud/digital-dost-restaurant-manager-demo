@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Dost Restaurant Manager Pro</title>
+<style>
+:root{--bg:#101522;--panel:#192235;--panel2:#243149;--text:#f4f6fb;--muted:#aab5c8;--gold:#f4b942;--green:#43c59e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:20px;background:linear-gradient(120deg,#26334c,#151d2e);border-bottom:1px solid #34425a}
+.brand{color:var(--gold);font-size:12px;font-weight:bold;letter-spacing:2px}h1{font-size:23px;margin:7px 0}.sub,.muted{color:var(--muted);font-size:13px}
+.demo{display:inline-block;background:#3a2e16;color:#ffd477;padding:7px 11px;border-radius:20px;font-size:11px;font-weight:bold;margin-top:8px}
+nav{display:flex;gap:7px;padding:12px;overflow:auto;background:#141d2d;position:sticky;top:0;z-index:2}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 13px;background:var(--panel2);color:var(--text);font-weight:bold;white-space:nowrap}
+nav button.active,.primary{background:var(--gold);color:#1c2432}
+main{padding:15px;max-width:1050px;margin:auto}.section{display:none}.section.active{display:block}
+h2{font-size:19px;margin:4px 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.card{background:var(--panel);border:1px solid #2b3951;border-radius:14px;padding:15px;margin-bottom:12px}
+.metric{font-size:24px;font-weight:bold;margin-top:8px}.menu-grid,.table-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.food,.tablebox{background:var(--panel2);padding:13px;border-radius:12px}.food strong{display:block;margin:7px 0}.tablebox{text-align:center;cursor:pointer;border:1px solid #2b755f;background:#183d36}.tablebox.busy{background:#442c31;border-color:#8e4c58}
+.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}
+input,select{width:100%;background:#111a29;border:1px solid #35445d;border-radius:9px;padding:11px;color:var(--text)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.pill{padding:5px 8px;border-radius:20px;background:#183d36;color:#78e0bf;font-size:11px}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+</style></head>
+<body>
+<header><div class="brand">DIGITAL DOST</div><h1>Restaurant Manager Pro</h1><div class="sub">Restaurant operations made simple</div><span class="demo">DEMO VERSION · SAMPLE DATA ONLY</span></header>
+<nav>
+<button class="active" onclick="show('dashboard',this)">Dashboard</button><button onclick="show('orders',this)">Orders</button><button onclick="show('menu',this)">Menu</button><button onclick="show('tables',this)">Tables</button><button onclick="show('kitchen',this)">Kitchen KOT</button><button onclick="show('reports',this)">Reports</button>
+</nav>
+<main>
+<section id="dashboard" class="section active"><h2>Restaurant Dashboard</h2><div class="grid">
+<div class="card"><div class="muted">Today's Sales</div><div class="metric" id="sales">Rs. 4,250</div></div>
+<div class="card"><div class="muted">Total Orders</div><div class="metric" id="orderCount">8</div></div>
+<div class="card"><div class="muted">Occupied Tables</div><div class="metric" id="activeTables">3</div></div>
+<div class="card"><div class="muted">Preparing KOT</div><div class="metric" id="pending">0</div></div></div>
+<div class="card"><h2>Quick Actions</h2><div class="actions"><button class="primary" onclick="showById('orders')">New Order</button><button onclick="showById('tables')">Tables</button><button onclick="showById('kitchen')">Kitchen Tickets</button></div></div>
+<div class="card"><h2>Demo Notice</h2><p class="muted">This is a sample front-end demo. Do not enter real customer or business data. It is not connected to a secure database or payment service.</p></div></section>
+<section id="orders" class="section"><h2>Create Order</h2><div class="card">
+<div class="field"><label>Order type</label><select id="type"><option>Dine In</option><option>Takeaway</option><option>Delivery</option></select></div>
+<div class="field"><label>Table / Customer</label><input id="customer" placeholder="e.g. Table 2 or Walk-in"></div>
+<div class="field"><label>Food item</label><select id="item"></select></div>
+<div class="field"><label>Quantity</label><input id="qty" type="number" min="1" value="1"></div>
+<button class="primary" onclick="addOrder()">Add Order & Create KOT</button></div><div class="card"><h2>Recent Orders</h2><div id="orderList" class="muted">No new orders.</div></div></section>
+<section id="menu" class="section"><h2>Menu Management</h2><div class="menu-grid" id="menuGrid"></div><div class="card" style="margin-top:12px"><h2>Add Menu Item</h2><div class="field"><label>Food name</label><input id="foodName" placeholder="e.g. Beef Burger"></div><div class="field"><label>Price (Rs.)</label><input id="foodPrice" type="number" placeholder="500"></div><button class="primary" onclick="addFood()">Add Item</button></div></section>
+<section id="tables" class="section"><h2>Table Management</h2><p class="muted">Tap a table to change its status.</p><div id="tableGrid" class="table-grid"></div></section>
+<section id="kitchen" class="section"><h2>Kitchen Order Tickets (KOT)</h2><div id="kotList" class="muted">No kitchen tickets yet.</div></section>
+<section id="reports" class="section"><h2>Sales Reports</h2><div class="grid"><div class="card"><div class="muted">Sample Sales</div><div class="metric" id="reportSales">Rs. 4,250</div></div><div class="card"><div class="muted">Sample + New Orders</div><div class="metric" id="reportOrders">8</div></div></div><div class="card muted">Figures are demo values only and are not verified business accounts.</div></section>
+</main><footer>Digital Dost · Restaurant Manager Pro · Demo only</footer>
+<script>
+const seedMenu=[{name:"Chicken Biryani",price:450},{name:"Zinger Burger",price:550},{name:"Chicken Karahi",price:1800},{name:"French Fries",price:250},{name:"Cold Drink",price:120}];
+let menu=JSON.parse(localStorage.getItem("ddr_menu")||"null")||seedMenu;
+let orders=JSON.parse(localStorage.getItem("ddr_orders")||"[]");
+let tables=JSON.parse(localStorage.getItem("ddr_tables")||"null")||Array.from({length:8},(_,i)=>({n:i+1,busy:[2,4,6].includes(i+1)}));
+function save(){localStorage.setItem("ddr_menu",JSON.stringify(menu));localStorage.setItem("ddr_orders",JSON.stringify(orders));localStorage.setItem("ddr_tables",JSON.stringify(tables))}
+function show(id,b){document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");render()}
+function showById(id){show(id,[...document.querySelectorAll("nav button")].find(x=>x.textContent.toLowerCase().includes(id==="kitchen"?"kitchen":id)))}
+function render(){
+ document.getElementById("menuGrid").innerHTML=menu.map(m=>`<div class="food">🍽️<strong>${m.name}</strong><span class="muted">Rs. ${m.price}</span></div>`).join("");
+ document.getElementById("item").innerHTML=menu.map(m=>`<option value="${m.name}">${m.name} — Rs. ${m.price}</option>`).join("");
+ document.getElementById("tableGrid").innerHTML=tables.map(t=>`<div class="tablebox ${t.busy?'busy':''}" onclick="toggleTable(${t.n})">Table ${t.n}<br><small>${t.busy?'Occupied':'Available'}</small></div>`).join("");
+ document.getElementById("orderList").innerHTML=orders.length?orders.map(o=>`<p>${o.type} · ${o.customer} · ${o.item} × ${o.qty} · Rs. ${o.total} <span class="pill">${o.status}</span></p>`).join(""):"No new orders.";
+ document.getElementById("kotList").innerHTML=orders.length?orders.map((o,i)=>`<div class="card"><b>KOT #${i+1} · ${o.item} × ${o.qty}</b><p class="muted">${o.type} · ${o.customer}</p><span class="pill">${o.status}</span> <button onclick="ready(${i})">Mark Ready</button></div>`).join(""):"No kitchen tickets yet.";
+ let total=4250+orders.reduce((a,o)=>a+o.total,0);document.getElementById("sales").textContent="Rs. "+total;document.getElementById("reportSales").textContent="Rs. "+total;
+ document.getElementById("orderCount").textContent=8+orders.length;document.getElementById("reportOrders").textContent=8+orders.length;
+ document.getElementById("activeTables").textContent=tables.filter(t=>t.busy).length;document.getElementById("pending").textContent=orders.filter(o=>o.status==="Preparing").length;
+}
+function addFood(){let n=document.getElementById("foodName").value.trim(),p=Number(document.getElementById("foodPrice").value);if(!n||p<=0){alert("Enter a food name and valid price.");return}menu.push({name:n,price:p});save();document.getElementById("foodName").value="";document.getElementById("foodPrice").value="";render()}
+function addOrder(){let name=document.getElementById("item").value,q=Math.max(1,Number(document.getElementById("qty").value)||1),type=document.getElementById("type").value,c=document.getElementById("customer").value.trim()||"Walk-in",p=menu.find(x=>x.name===name).price;orders.unshift({item:name,qty:q,type,customer:c,total:p*q,status:"Preparing"});save();render();alert("Demo order added and KOT created.")}
+function ready(i){orders[i].status="Ready";save();render()}
+function toggleTable(n){let t=tables.find(x=>x.n===n);t.busy=!t.busy;save();render()}
+render();
+</script></body></html>
